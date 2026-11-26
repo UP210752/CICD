@@ -43,14 +43,18 @@ jobs:
           $appPool = "CI-CD-Lab"
           $sitePath = "C:\inetpub\wwwroot"
 
-          # 1. Detener el AppPool para liberar los archivos .dll bloqueados
           Import-Module WebAdministration
+
+          # 1. Detener el AppPool y esperar hasta que esté completamente detenido
           if ((Get-WebAppPoolState -Name $appPool).Value -ne 'Stopped') {
               Stop-WebAppPool -Name $appPool
-              Start-Sleep -Seconds 3
+              while ((Get-WebAppPoolState -Name $appPool).Value -ne 'Stopped') {
+                  Start-Sleep -Seconds 1
+              }
           }
+          Start-Sleep -Seconds 2
 
-          # 2. Copiar los archivos nuevos (sobrescribiendo los anteriores)
+          # 2. Copiar los archivos nuevos
           Copy-Item -Path ".\deploy_files\*" -Destination $sitePath -Recurse -Force
 
           # 3. Volver a iniciar el AppPool
