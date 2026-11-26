@@ -1,0 +1,57 @@
+name: Despliegue Continuo a IIS
+
+on:
+  push:
+    branches: [ "main" ] # Se ejecuta automáticamente al hacer push a main
+
+jobs:
+  # Trabajo 1: Compila en la nube de GitHub (no necesitas instalar el SDK en tu servidor)
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Publicar proyecto
+        run: dotnet publish -c Release -o ./publish
+
+      - name: Guardar archivos compilados
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-publish
+          path: ./publish
+
+  # Trabajo 2: Despliega en tu Windows Server 2022
+  deploy:
+    needs: build
+    runs-on: self-hosted
+    steps:
+      - name: Descargar archivos compilados
+        uses: actions/download-artifact@v4
+        with:
+          name: app-publish
+          path: ./deploy_files
+
+      - name: Actualizar sitio en IIS
+        shell: powershell
+        run: |
+          $appPool = "MiAppMVCPool"
+          $sitePath = "C:\inetpub\MiAppMVC"
+
+          # 1. Detener el AppPool para liberar los archivos .dll bloqueados
+          Import-Module WebAdministration
+          if ((Get-WebAppPoolState -Name $appPool).Value -ne 'Stopped') {
+              Stop-WebAppPool -Name $appPool
+              Start-Sleep -Seconds 3
+          }
+
+          # 2. Copiar los archivos nuevos (sobrescribiendo los anteriores)
+          Copy-Item -Path ".\deploy_files\*" -Destination $sitePath -Recurse -Force
+
+          # 3. Volver a iniciar el AppPool
+          Start-WebAppPool -Name $appPool
