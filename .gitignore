@@ -1,0 +1,21 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+
+# Archivos compilados
+bin/
+obj/
+
+# Paquetes NuGet restaurables
+packages/
+
+# Publicaciones
+publish/
+*.publishsettings
+*.pubxml.user
+
+# Información sensible
+.env
+.env.*
