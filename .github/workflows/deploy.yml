@@ -40,8 +40,8 @@ jobs:
       - name: Actualizar sitio en IIS
         shell: powershell
         run: |
-          $appPool = "MiAppMVCPool"
-          $sitePath = "C:\inetpub\MiAppMVC"
+          $appPool = "CI-CD-Lab"
+          $sitePath = "C:\inetpub\wwwroot"
 
           # 1. Detener el AppPool para liberar los archivos .dll bloqueados
           Import-Module WebAdministration
